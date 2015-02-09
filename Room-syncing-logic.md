@@ -10,15 +10,14 @@
 # Becoming a Room Controller
 1. ```User``` requests to become a room controller with the Broadcast button
 2. ```Client``` **sends** _room:controller:request_ to ```Socket.IO```
-3. ```Socket.IO``` save ```User``` to the controllers list
+3. ```Socket.IO``` registers the ```User``` as a controller
 4. ```Socket.IO``` checks if there is an existing controller
   * If this ```User``` is the first controller enter the ```Controller Loop```
-    1. ```Socket.IO``` registers ```User``` as a controller
-    2. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
-    3. ```Socket.IO``` **sends** _room:controller:playing:request_ to ```Client```
-    4. ```Socket.IO``` creates a ```playing_request``` timeout for a short period of time
+    1. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
+    2. ```Socket.IO``` **sends** _room:controller:playing:request_ to ```Client```
+    3. ```Socket.IO``` creates a ```playing_request``` timeout for a short period of time
       * If timeout ends, restart the ```Controller Loop```
-    5. ```Client``` checks if it has a song in the it's queue
+    4. ```Client``` checks if it has a song in the it's queue
       * If ```Client``` has a song in the queue
         1. ```Client``` **sends** _room:controller:playing_ to ```Socket.IO```
         2. ```Socket.IO``` saves the playing song for the room
@@ -49,20 +48,20 @@
     2. ```Socket.IO``` detects the disconnected socket
     3. ```Socket.IO``` removes the ```User``` from the roster
     4. ```Socket.IO``` deregisters the ```User``` as a controller
-    5. ```Socket.IO``` **broadcasts** __room:roster:update_ to all ```Clients```
-    6. ```Socket.IO``` **broadcasts** __room:playing__ with an empty value to all ```Clients```
+    5. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
+    6. ```Socket.IO``` **broadcasts** _room:playing_ with an empty value to all ```Clients```
     6. ```Socket.IO``` restarts the ```Controller Loop```
   * Controller
     1. ```User``` leaves the room
     2. ```Socket.IO``` detects the disconnected socket
     3. ```Socket.IO``` removes the ```User``` from the roster
     4. ```Socket.IO``` deregisters the ```User``` as a controller
-    5. ```Socket.IO``` **broadcasts** __room:roster:update_ to all ```Clients```
+    5. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
   * Listener
     1. ```User``` leaves the room
     2. ```Socket.IO``` detects the disconnected socket
     3. ```Socket.IO``` removes the ```User``` from the roster
-    4. ```Socket.IO``` **broadcasts** __room:roster:update_ to all ```Clients```
+    4. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
 
 # Empty Controller Queue
 When ```Socket.IO``` encounters an empty controller queue, it stops the ```Controller Loop```
