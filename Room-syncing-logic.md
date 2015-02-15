@@ -20,11 +20,13 @@
     4. ```Client``` checks if it has a song in the it's queue
       * If ```Client``` has a song in the queue
         1. ```Client``` **sends** _room:controller:playing_ to ```Socket.IO```
-        2. ```Socket.IO``` saves the playing song for the room
-        3. ```Socket.IO``` **broadcasts** _room:playing_ to all ```Clients```
-        4. ```Socket.IO``` creates a ```playing_duration``` timeout for the duration of the song plus an additional small timeout period
+        2. ```Socket.IO``` deregisters any disconnected controllers
+        3. ```Socket.IO **broadcasts** _room:roster:update_ to all ```Clients```
+        4. ```Socket.IO``` saves the playing song for the room
+        5. ```Socket.IO``` **broadcasts** _room:playing_ to all ```Clients```
+        6. ```Socket.IO``` creates a ```playing_duration``` timeout for the duration of the song plus an additional small timeout period
           * If timeout ends, restart the ```Controller Loop```
-        5. ```Client``` **sends** _room:controller:playing:position_ to ```Socket.IO``` every **two** seconds
+        7. ```Client``` **sends** _room:controller:playing:position_ to ```Socket.IO``` every **two** seconds
         6. ```Client``` **sends** _room:controller:playing:finished_ to ```Socket.IO``` when the song finishes
         7. ```Socket.IO``` kills all timeouts and restarts the ```Controller Loop```
       * If ```Client``` doesn't have a song in the queue
