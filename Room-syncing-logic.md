@@ -11,32 +11,41 @@
 1. ```User``` requests to become a room controller with the Broadcast button
 2. ```Client``` **sends** _room:controller:request_ to ```Socket.IO```
 3. ```Socket.IO``` registers the ```User``` as a controller
-4. ```Socket.IO``` checks if there is an existing controller
-  * If this ```User``` is the first controller enter the ```Controller Loop```
-    1. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
-    2. ```Socket.IO``` **sends** _room:controller:playing:request_ to ```Client```
-    3. ```Socket.IO``` creates a ```playing_request``` timeout for a short period of time
-      * If timeout ends, restart the ```Controller Loop```
-    4. ```Client``` checks if it has a song in the it's queue
-      * If ```Client``` has a song in the queue
-        1. ```Client``` **sends** _room:controller:playing_ to ```Socket.IO```
-        2. ```Socket.IO **broadcasts** _room:roster:update_ to all ```Clients```
-        3. ```Socket.IO``` saves the playing song for the room
-        4. ```Socket.IO``` **broadcasts** _room:playing_ to all ```Clients```
-        5. ```Socket.IO``` creates a ```playing``` timeout for the duration of the song plus an additional small timeout period
-        6. ```playing``` timeout ends and ```Socket.IO``` restart the ```Controller Loop```
-      * If ```Client``` doesn't have a song in the queue
-        1. ```Client``` **sends** _room:controller:empty_ to ```Socket.IO```
-        2. ```Socket.IO``` deregisters the ```Client``` as a controller
-        3. ```Socket.IO``` restarts the ```Controller Loop```
-  * If the ```User``` is not the first controller
-    1. ```Socket.IO``` registers ```User``` as a controller
+4. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
+5. ```Socket.IO``` checks if there is an existing controller
+  * If this ```User``` is the first controller
+    1. ```Socket.IO``` sets next controller as current controller
+    2. ```Socket.IO``` starts the "Select Controller" routine
 
 # Becoming a Room Listener
 1. ```User``` requests to become a room listener with the Stop Broadcast button
 2. ```Client``` **sends** _room:controller:release_ to ```Socket.IO```
 3. ```Socket.IO``` deregisters ```User``` as a controller
 4. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
+
+# Select Controller
+1. ```Socket.IO``` **sends** _room:controller:playing:request_ to next controller ```Client```
+2. ```Socket.IO``` creates a ```playing_request``` timeout for a short period of time
+  * If timeout ends
+    1. ```Socket.IO``` determines the next controller
+    2. ```Socket.IO``` starts the ```Select Controller``` routine again
+3. ```Client``` checks if it has a song in the it's queue
+  * If ```Client``` has a song in the queue
+    1. ```Client``` **sends** _room:controller:playing_ to ```Socket.IO```
+    2. ```Socket.IO``` starts the ```Playing Music``` routine
+  * If ```Client``` doesn't have a song in the queue
+    1. ```Client``` **sends** _room:controller:empty_ to ```Socket.IO```
+    2. ```Socket.IO``` determines the next controller
+    3. ```Socket.IO``` deregisters the ```Client``` as a controller
+    4. ```Socket.IO **broadcasts** _room:roster:update_ to all ```Clients```
+    5. ```Socket.IO``` starts the ```Select Controller``` routine again
+
+# Playing Music
+1. ```Socket.IO``` saves the playing song for the room
+2. ```Socket.IO``` **broadcasts** _room:playing_ to all ```Clients```
+3. ```Socket.IO``` creates a ```playing``` timeout for the duration of the song
+4. ```Socket.IO``` finds the next controller in the controller queue
+5. The ```playing``` timeout ends and ```Socket.IO``` starts the ```Select Controller``` routine
 
 # Leaving the room
   * Active Controller
