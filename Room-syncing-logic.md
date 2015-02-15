@@ -20,15 +20,11 @@
     4. ```Client``` checks if it has a song in the it's queue
       * If ```Client``` has a song in the queue
         1. ```Client``` **sends** _room:controller:playing_ to ```Socket.IO```
-        2. ```Socket.IO``` deregisters any disconnected controllers
-        3. ```Socket.IO **broadcasts** _room:roster:update_ to all ```Clients```
-        4. ```Socket.IO``` saves the playing song for the room
-        5. ```Socket.IO``` **broadcasts** _room:playing_ to all ```Clients```
-        6. ```Socket.IO``` creates a ```playing_duration``` timeout for the duration of the song plus an additional small timeout period
-          * If timeout ends, restart the ```Controller Loop```
-        7. ```Client``` **sends** _room:controller:playing:position_ to ```Socket.IO``` every **two** seconds
-        6. ```Client``` **sends** _room:controller:playing:finished_ to ```Socket.IO``` when the song finishes
-        7. ```Socket.IO``` kills all timeouts and restarts the ```Controller Loop```
+        2. ```Socket.IO **broadcasts** _room:roster:update_ to all ```Clients```
+        3. ```Socket.IO``` saves the playing song for the room
+        4. ```Socket.IO``` **broadcasts** _room:playing_ to all ```Clients```
+        5. ```Socket.IO``` creates a ```playing``` timeout for the duration of the song plus an additional small timeout period
+        6. ```playing``` timeout ends and ```Socket.IO``` restart the ```Controller Loop```
       * If ```Client``` doesn't have a song in the queue
         1. ```Client``` **sends** _room:controller:empty_ to ```Socket.IO```
         2. ```Socket.IO``` deregisters the ```Client``` as a controller
@@ -40,29 +36,15 @@
 1. ```User``` requests to become a room listener with the Stop Broadcast button
 2. ```Client``` **sends** _room:controller:release_ to ```Socket.IO```
 3. ```Socket.IO``` deregisters ```User``` as a controller
-4. ```Socket.IO``` checks if the ```User``` as the active controller
-  * If the ```User``` was the active controller
-    1. ```Socket.IO``` restarts the ```Controller Loop```
+4. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
 
 # Leaving the room
   * Active Controller
     1. ```User``` leaves the room
     2. ```Socket.IO``` detects the disconnected socket
-    3. ```Socket.IO``` marks the ```User``` as _disconnected_ in the roster
+    3. ```Socket.IO``` removes the ```User``` from the roster
+    4. ```Socket.IO``` deregisters the ```User``` as a controller
     5. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
-    6. ```Socket.IO``` selects a pickup controller
-      * If a pickup controller exists
-        1. ```Socket.IO``` **sends** _room:controller:pickup_ to the pickup controller ```Client```
-        2. ```Client``` **sends** _room:controller:playing:position_ to ```Socket.IO``` every **two** seconds
-        3. ```Client``` **sends** _room:controller:pickup:finished_ to ```Socket.IO``` when the song finishes
-        4. ```Socket.IO``` deregisters the ```User``` as the pickup controller
-        5. ```Socket.IO``` restarts the ```Controller Loop``` with the same ```User```
-      * If a pickup controller does not exist
-        1. ```Socket.IO``` removes the ```User``` from the roster
-        2. ```Socket.IO``` deregisters the ```User``` as a controller
-        3. ```Socket.IO``` **broadcasts** _room:roster:update_ to all ```Clients```
-        4. ```Socket.IO``` **broadcasts** _room:playing_ with an empty value to all ```Clients```
-        5. ```Socket.IO``` restarts the ```Controller Loop```
   * Controller
     1. ```User``` leaves the room
     2. ```Socket.IO``` detects the disconnected socket
